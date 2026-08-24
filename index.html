@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blade Visual</title>
+    <link rel="icon" type="image/jpeg" href="favicon.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050505;
+            --surface: #0f0f11;
+            --surface-hover: #1a1a1e;
+            --border: rgba(255, 255, 255, 0.05);
+            --border-hover: rgba(255, 255, 255, 0.1);
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --accent2: #ec4899;
+            --text: #ffffff;
+            --muted: #a1a1aa;
+            --green: #10b981;
+            --red: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Фоновые эффекты */
+        .ambient-glow {
+            position: fixed;
+            top: -20vh; left: -10vw;
+            width: 50vw; height: 50vw;
+            background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 60%);
+            z-index: -1; pointer-events: none;
+            filter: blur(80px);
+        }
+        .ambient-glow-2 {
+            position: fixed;
+            bottom: -20vh; right: -10vw;
+            width: 50vw; height: 50vw;
+            background: radial-gradient(circle, rgba(236,72,153,0.1) 0%, transparent 60%);
+            z-index: -1; pointer-events: none;
+            filter: blur(80px);
+        }
+
+        /* Навигация */
+        nav {
+            position: fixed; top: 0; width: 100%; height: 80px; z-index: 100;
+            background: rgba(5, 5, 5, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 5%;
+        }
+
+        .logo {
+            font-size: 1.5rem; font-weight: 900;
+            background: linear-gradient(to right, #fff, #a1a1aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+            letter-spacing: -0.5px;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .nav-links { display: flex; gap: 8px; }
+        .nav-link {
+            padding: 8px 16px; border-radius: 99px; cursor: pointer;
+            font-weight: 600; font-size: 0.95rem; color: var(--muted);
+            transition: all 0.3s ease;
+        }
+        .nav-link:hover { color: var(--text); background: var(--surface-hover); }
+        .nav-link.active { color: var(--text); background: var(--surface); border: 1px solid var(--border); }
+
+        .nav-actions { display: flex; gap: 12px; }
+        .btn {
+            padding: 10px 24px; border-radius: 99px; font-weight: 600; cursor: pointer;
+            transition: all 0.3s ease; font-family: inherit; font-size: 0.95rem;
+            border: 1px solid transparent;
+        }
+        .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+        .btn-ghost:hover { background: var(--surface); border-color: var(--border-hover); }
+        
+        .btn-glow {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff; border: none;
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        .btn-glow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--accent-glow);
+        }
+
+        /* Структура страниц */
+        .page { display: none; padding-top: 100px; min-height: 100vh; animation: fadeUp 0.5s ease; }
+        .page.active { display: block; }
+        
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Главная страница */
+        .hero {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 100px 20px;
+        }
+        
+        .hero-chip {
+            padding: 6px 16px; border-radius: 99px; font-size: 0.85rem; font-weight: 600;
+            background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.2);
+            color: var(--accent); margin-bottom: 30px;
+        }
+
+        .hero h1 {
+            font-size: clamp(3.5rem, 8vw, 6.5rem); font-weight: 900; line-height: 1;
+            letter-spacing: -2px; margin-bottom: 24px;
+        }
+        
+        .text-gradient {
+            background: linear-gradient(to right, #fff, var(--muted));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        
+        .text-accent {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem; color: var(--muted); max-width: 600px; line-height: 1.6;
+            margin-bottom: 40px; font-weight: 300;
+        }
+
+        /* Сетка фичей */
+        .features { padding: 50px 5%; max-width: 1200px; margin: 0 auto; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+        
+        .card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 24px; padding: 32px; transition: all 0.3s ease;
+            position: relative; overflow: hidden;
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at top right, rgba(255,255,255,0.03), transparent);
+            pointer-events: none;
+        }
+        .card:hover { border-color: var(--border-hover); transform: translateY(-4px); }
+        
+        .card-icon {
+            width: 48px; height: 48px; border-radius: 12px;
+            background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; margin-bottom: 24px;
+        }
+        
+        .card h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 12px; }
+        .card p { color: var(--muted); font-size: 0.95rem; line-height: 1.6; font-weight: 300; }
+
+        /* Продукты */
+        .section-header { text-align: center; margin-bottom: 60px; }
+        .section-header h2 { font-size: 3rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 16px; }
+        
+        .pricing-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 32px; padding: 40px; transition: all 0.3s ease;
+            display: flex; flex-direction: column;
+        }
+        .pricing-card.premium {
+            background: linear-gradient(to bottom, var(--surface), #0f0f14);
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+        .pricing-card:hover { transform: translateY(-8px); }
+        
+        .price { font-size: 3.5rem; font-weight: 900; letter-spacing: -2px; margin: 24px 0; }
+        .price span { font-size: 1.2rem; color: var(--muted); font-weight: 400; letter-spacing: 0; }
+        
+        .features-list { list-style: none; margin-bottom: 40px; flex-grow: 1; }
+        .features-list li {
+            padding: 12px 0; color: var(--muted); font-size: 1rem;
+            display: flex; align-items: center; gap: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .features-list li::before { content: '✓'; color: var(--accent); font-weight: 800; }
+        
+        .pay-methods { margin-top: 50px; }
+        .pay-method {
+            display: flex; align-items: center; gap: 16px; padding: 16px 24px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 16px; margin-bottom: 12px; cursor: pointer; transition: 0.3s;
+        }
+        .pay-method:hover { background: var(--surface-hover); border-color: var(--border-hover); }
+        .pay-method i { font-size: 1.5rem; }
+
+        /* Кабинет & Авторизация */
+        .auth-container {
+            max-width: 400px; margin: 60px auto;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 32px; padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+        .auth-container h2 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; text-align: center; }
+        .auth-container p { color: var(--muted); text-align: center; margin-bottom: 32px; }
+        
+        .auth-toggle {
+            display: flex; background: rgba(0,0,0,0.3); border-radius: 12px;
+            padding: 4px; margin-bottom: 24px; border: 1px solid var(--border);
+        }
+        .toggle-btn {
+            flex: 1; text-align: center; padding: 10px; border-radius: 8px;
+            cursor: pointer; font-weight: 600; font-size: 0.9rem; color: var(--muted);
+            transition: 0.3s;
+        }
+        .toggle-btn.active { background: var(--surface-hover); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+        
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
+        .input-group input {
+            width: 100%; padding: 14px 16px; background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border); border-radius: 12px;
+            color: var(--text); font-family: inherit; font-size: 1rem;
+            transition: 0.3s;
+        }
+        .input-group input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+        
+        .error-msg { color: var(--red); font-size: 0.85rem; text-align: center; margin-top: 16px; min-height: 20px; }
+
+        /* Дашборд */
+        .dashboard-header {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 24px; padding: 32px; margin-bottom: 32px;
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 20px;
+        }
+        .user-profile { display: flex; align-items: center; gap: 20px; }
+        .avatar {
+            width: 64px; height: 64px; border-radius: 16px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; font-weight: 800;
+        }
+        
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+        
+        .data-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 16px; background: rgba(0,0,0,0.2);
+            border-radius: 12px; border: 1px solid var(--border); margin-top: 12px;
+        }
+        .data-row .val { font-family: monospace; color: var(--accent); }
+
+        /* Уведомления */
+        .toast {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+            padding: 14px 24px; background: var(--surface); border: 1px solid var(--border);
+            border-radius: 99px; font-weight: 600; font-size: 0.95rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 9999;
+            opacity: 0; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast.success { border-color: var(--green); color: var(--green); }
+        .toast.error { border-color: var(--red); color: var(--red); }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hero h1 { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="ambient-glow"></div>
+<div class="ambient-glow-2"></div>
+
+<nav>
+    <div class="logo" onclick="nav('home')">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        BLADE
+    </div>
+    <div class="nav-links">
+        <div class="nav-link active" onclick="nav('home')">Главная</div>
+        <div class="nav-link" onclick="nav('products')">Продукты</div>
+        <div class="nav-link" onclick="nav('support')">Поддержка</div>
+    </div>
+    <div class="nav-actions">
+        <button class="btn btn-ghost" onclick="showAuth('login')">Войти</button>
+        <button class="btn btn-glow" onclick="showAuth('register')">Создать аккаунт</button>
+    </div>
+</nav>
+
+<!-- ГЛАВНАЯ -->
+<div id="page-home" class="page active">
+    <div class="hero">
+        <div class="hero-chip">Версия 2.0 уже доступна 🔥</div>
+        <h1 class="text-gradient">Доминируй с <br><span class="text-accent">Blade Visual</span></h1>
+        <p>Ультимативный клиент для Minecraft. Красивый визуал, оптимизация FPS и полный обход современных античитов.</p>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;">
+            <button class="btn btn-glow" style="padding: 16px 32px; font-size: 1.1rem;" onclick="nav('products')">Выбрать подписку</button>
+            <button class="btn btn-ghost" style="padding: 16px 32px; font-size: 1.1rem;" onclick="showAuth('register')">Скачать лаунчер</button>
+        </div>
+    </div>
+
+    <div class="features">
+        <div class="grid">
+            <div class="card">
+                <div class="card-icon">🎯</div>
+                <h3>Абсолютная точность</h3>
+                <p>Продвинутый Target ESP и Chams с поддержкой шейдеров. Видь противников через любые стены.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">🚀</div>
+                <h3>Максимальный FPS</h3>
+                <p>Встроенный оптимизатор на базе Sodium и EntityCulling. Плавная игра даже на слабых ПК.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">🛡️</div>
+                <h3>Защита от банов</h3>
+                <p>Уникальная система инжекта и защиты от детектов. Играй безопасно на любых серверах.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ПРОДУКТЫ -->
+<div id="page-products" class="page">
+    <div class="features">
+        <div class="section-header">
+            <h2 class="text-gradient">Тарифы</h2>
+            <p style="color: var(--muted); font-size: 1.2rem;">Моментальная выдача после оплаты</p>
+        </div>
+        
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+            <div class="pricing-card">
+                <h3>1 Месяц</h3>
+                <div class="price">199<span> ₽</span></div>
+                <ul class="features-list">
+                    <li>Доступ ко всем функциям</li>
+                    <li>Автообновления клиента</li>
+                    <li>Базовая поддержка</li>
+                </ul>
+                <button class="btn btn-ghost" style="width: 100%; padding: 14px;" onclick="pay('199')">Оплатить 199 ₽</button>
+            </div>
+            
+            <div class="pricing-card premium">
+                <div style="color: var(--accent); font-weight: 800; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">★ Выбор игроков</div>
+                <h3>Навсегда</h3>
+                <div class="price text-accent">549<span> ₽</span></div>
+                <ul class="features-list">
+                    <li>Доступ ко всем функциям навсегда</li>
+                    <li>Кастомный плащ в игре</li>
+                    <li>Роль в Discord и бета-тесты</li>
+                </ul>
+                <button class="btn btn-glow" style="width: 100%; padding: 14px;" onclick="pay('549')">Оплатить 549 ₽</button>
+            </div>
+        </div>
+
+        <div class="pay-methods">
+            <h3 style="margin-bottom: 20px;">Способы оплаты</h3>
+            <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                <div class="pay-method" onclick="pay('freekassa')">
+                    <i>💳</i>
+                    <div>
+                        <div style="font-weight: 600;">Банковские карты / СБП</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">РФ, СНГ и Мир</div>
+                    </div>
+                </div>
+                <div class="pay-method" onclick="pay('crypto', 199)">
+                    <i>₿</i>
+                    <div>
+                        <div style="font-weight: 600;">Криптовалюта</div>
+                        <div style="font-size: 0.8rem; color: var(--muted);">USDT, TON, BTC</div>
+                    </div>
+                </div>
+            </div>
+            <p style="text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 20px;">
+                Оплата производится в Telegram боте @BladeVisualSupport
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ПОДДЕРЖКА -->
+<div id="page-support" class="page">
+    <div class="features">
+        <div class="section-header">
+            <h2 class="text-gradient">Поддержка</h2>
+            <p style="color: var(--muted); font-size: 1.2rem;">Остались вопросы? Мы поможем.</p>
+        </div>
+        <div class="grid">
+            <a href="https://t.me/BladeVisualSupport" target="_blank" style="text-decoration: none; color: inherit;">
+                <div class="card" style="text-align: center;">
+                    <div class="card-icon" style="margin: 0 auto 20px;">✈️</div>
+                    <h3>Telegram</h3>
+                    <p>@BladeVisualSupport</p>
+                </div>
+            </a>
+            <a href="https://discord.gg/bladevisual" target="_blank" style="text-decoration: none; color: inherit;">
+                <div class="card" style="text-align: center;">
+                    <div class="card-icon" style="margin: 0 auto 20px;">💬</div>
+                    <h3>Discord</h3>
+                    <p>Сервер сообщества</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- КАБИНЕТ -->
+<div id="page-cabinet" class="page">
+    
+    <!-- Авторизация -->
+    <div id="view-auth" class="auth-container">
+        <h2>Кабинет</h2>
+        <p>Управление подпиской и загрузка</p>
+        
+        <div class="auth-toggle">
+            <div class="toggle-btn active" id="btn-login" onclick="setAuthMode('login')">Вход</div>
+            <div class="toggle-btn" id="btn-reg" onclick="setAuthMode('register')">Регистрация</div>
+        </div>
+        
+        <div class="input-group">
+            <label>Никнейм в игре</label>
+            <input type="text" id="inp-nick" placeholder="Player123">
+        </div>
+        <div class="input-group">
+            <label>Пароль</label>
+            <input type="password" id="inp-pass" placeholder="••••••••">
+        </div>
+        
+        <div class="error-msg" id="auth-err"></div>
+        
+        <button class="btn btn-glow" style="width: 100%; padding: 14px; margin-top: 10px;" onclick="submitAuth()">Продолжить</button>
+    </div>
+
+    <!-- Дашборд -->
+    <div id="view-dash" class="features" style="display: none;">
+        <div class="dashboard-header">
+            <div class="user-profile">
+                <div class="avatar" id="dash-ava">B</div>
+                <div>
+                    <h2 id="dash-nick" style="font-size: 1.8rem; font-weight: 800;">Player123</h2>
+                    <div style="color: var(--muted); font-size: 0.9rem;">UID: <span id="dash-hwid">...</span></div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <button class="btn btn-ghost" onclick="logout()">Выйти</button>
+            </div>
+        </div>
+        
+        <div class="dashboard-grid">
+            <div class="card">
+                <h3>💎 Статус подписки</h3>
+                <div class="data-row">
+                    <span style="color: var(--muted);">План:</span>
+                    <strong id="dash-plan" style="color: var(--accent);">Загрузка...</strong>
+                </div>
+                <div class="data-row">
+                    <span style="color: var(--muted);">Срок:</span>
+                    <strong id="dash-exp">...</strong>
+                </div>
+                <button class="btn btn-ghost" style="width: 100%; margin-top: 20px;" onclick="nav('products')">Продлить подписку</button>
+            </div>
+            
+            <div class="card">
+                <h3>🔑 Активация ключа</h3>
+                <p style="margin-bottom: 15px;">Вставьте купленный ключ сюда или в лаунчер.</p>
+                <div class="input-group" style="margin-bottom: 15px;">
+                    <input type="text" id="inp-key" placeholder="BLADE-XXXX-XXXX" style="text-align: center; font-family: monospace; font-size: 1.1rem; letter-spacing: 1px;">
+                </div>
+                <button class="btn btn-glow" style="width: 100%;" onclick="activateKey()">Активировать</button>
+            </div>
+
+            <div class="card">
+                <h3>📥 Скачать Лаунчер</h3>
+                <p style="margin-bottom: 20px;">Последняя версия: v2.0 (Windows)</p>
+                
+                <div id="dl-locked" style="background: rgba(239, 68, 68, 0.1); border: 1px dashed var(--red); padding: 15px; border-radius: 12px; text-align: center;">
+                    <p style="color: var(--red); font-size: 0.9rem; font-weight: 600;">Доступно только с подпиской</p>
+                </div>
+                
+                <div id="dl-unlocked" style="display: none;">
+                    <a href="BladeVisual.exe" style="text-decoration: none;" download>
+                        <button class="btn btn-glow" style="width: 100%;">СКАЧАТЬ (EXE)</button>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    // Навигация
+    function nav(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        
+        document.getElementById('page-' + pageId).classList.add('active');
+        
+        // Подсвечиваем активный таб в меню
+        const tabs = document.querySelectorAll('.nav-link');
+        if (pageId === 'home') tabs[0].classList.add('active');
+        if (pageId === 'products') tabs[1].classList.add('active');
+        if (pageId === 'support') tabs[2].classList.add('active');
+        
+        if (pageId === 'cabinet') {
+            if (localStorage.getItem('blade_user')) {
+                loadDashboard();
+            } else {
+                document.getElementById('view-auth').style.display = 'block';
+                document.getElementById('view-dash').style.display = 'none';
+            }
+        }
+        window.scrollTo(0, 0);
+    }
+
+    // Авторизация
+    let authMode = 'login';
+    function setAuthMode(mode) {
+        authMode = mode;
+        document.getElementById('btn-login').classList.toggle('active', mode === 'login');
+        document.getElementById('btn-reg').classList.toggle('active', mode === 'register');
+        document.getElementById('auth-err').innerText = '';
+    }
+
+    function showAuth(mode) {
+        nav('cabinet');
+        setAuthMode(mode);
+    }
+
+    function showToast(msg, type = 'success') {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.className = `toast ${type} show`;
+        setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    async function pay(method, amount) {
+        if (!localStorage.getItem('blade_user')) {
+            showToast('Сначала войдите в аккаунт!', 'error');
+            nav('cabinet');
+            return;
+        }
+        
+        if (method === 'crypto') {
+            showToast('Создаем счет на оплату...', 'success');
+            try {
+                const r = await fetch(API + '/api/pay/create', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: localStorage.getItem('blade_user'), amount: amount})
+                });
+                const data = await r.json();
+                if (r.ok && data.url) {
+                    window.open(data.url, '_blank');
+                } else {
+                    showToast('Ошибка при создании счета', 'error');
+                }
+            } catch (e) {
+                showToast('Ошибка сети', 'error');
+            }
+        } else {
+            showToast('Открываем поддержку в Telegram для оплаты...', 'success');
+            setTimeout(() => window.open('https://t.me/BladeVisualSupport', '_blank'), 1500);
+        }
+    }
+
+    function getHWID() {
+        let h = localStorage.getItem('web_hwid');
+        if (!h) {
+            h = Math.random().toString(36).substr(2, 10).toUpperCase();
+            localStorage.setItem('web_hwid', h);
+        }
+        return h;
+    }
+
+    const API = "https://mankir.pythonanywhere.com";
+
+    async function submitAuth() {
+        const nick = document.getElementById('inp-nick').value.trim();
+        const pass = document.getElementById('inp-pass').value.trim();
+        const err = document.getElementById('auth-err');
+        
+        if (!nick || !pass) { err.innerText = 'Заполните все поля'; return; }
+        err.innerText = 'Загрузка...';
+
+        const endpoint = authMode === 'login' ? '/api/auth/login' : '/api/auth/register';
+        
+        try {
+            const r = await fetch(API + endpoint, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username: nick, password: pass, hwid: 'WEB'})
+            });
+            const data = await r.json();
+            
+            if (r.ok) {
+                if (authMode === 'register') {
+                    showToast('Регистрация успешна! Войдите.', 'success');
+                    setAuthMode('login');
+                    err.innerText = '';
+                } else {
+                    localStorage.setItem('blade_user', nick);
+                    loadDashboard();
+                    showToast('Успешный вход!', 'success');
+                }
+            } else {
+                err.innerText = data.error || 'Ошибка сервера';
+            }
+        } catch (e) {
+            err.innerText = 'Нет связи с сервером API';
+        }
+    }
+
+    async function loadDashboard() {
+        const nick = localStorage.getItem('blade_user');
+        if (!nick) return nav('home');
+        
+        document.getElementById('view-auth').style.display = 'none';
+        document.getElementById('view-dash').style.display = 'block';
+        
+        document.getElementById('dash-nick').innerText = nick;
+        document.getElementById('dash-ava').innerText = nick.charAt(0).toUpperCase();
+        document.getElementById('dash-hwid').innerText = getHWID();
+        
+        // Запрашиваем инфу
+        try {
+            const r = await fetch(API + `/api/key/check?username=${nick}`);
+            const data = await r.json();
+            
+            if (r.ok) {
+                const isPremium = data.subscription === 'Premium';
+                document.getElementById('dash-plan').innerText = data.subscription;
+                document.getElementById('dash-plan').style.color = isPremium ? 'var(--accent)' : 'var(--muted)';
+                document.getElementById('dash-exp').innerText = data.expires === 0 ? 'Навсегда' : new Date(data.expires * 1000).toLocaleDateString('ru-RU');
+                
+                document.getElementById('dl-locked').style.display = isPremium ? 'none' : 'block';
+                document.getElementById('dl-unlocked').style.display = isPremium ? 'block' : 'none';
+            }
+        } catch (e) {
+            console.log(e);
+        }
+    }
+
+    async function activateKey() {
+        const key = document.getElementById('inp-key').value.trim();
+        const nick = localStorage.getItem('blade_user');
+        if (!key) return showToast('Введите ключ', 'error');
+        
+        try {
+            const r = await fetch(API + '/api/key/activate', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username: nick, key: key})
+            });
+            const data = await r.json();
+            
+            if (r.ok) {
+                showToast('Ключ успешно активирован!', 'success');
+                document.getElementById('inp-key').value = '';
+                loadDashboard();
+            } else {
+                showToast(data.error || 'Ошибка', 'error');
+            }
+        } catch (e) {
+            showToast('Ошибка сервера', 'error');
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem('blade_user');
+        showAuth('login');
+    }
+</script>
+
+</body>
+</html>
